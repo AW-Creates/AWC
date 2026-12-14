@@ -41,8 +41,13 @@ async function rate(request,env,kind,limit,window) {
 }
 function sameOrigin(request,env) {
   const origin=request.headers.get('Origin');
-  const local=env.LOCAL_PREVIEW==='true' && origin===new URL(request.url).origin && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin);
-  if((origin!==ORIGIN && !local) || !request.headers.get('Content-Type')?.startsWith('application/json')) throw new HttpError(403,'Request not allowed.');
+  // True same-origin: the page and API are served by this Worker, so the
+  // Origin must match the host actually serving the request. This covers
+  // aw-creatives.com, www, the workers.dev validation URL, and the legacy
+  // Sites host without hardcoding any one of them.
+  const own=origin===new URL(request.url).origin;
+  const local=env.LOCAL_PREVIEW==='true' && own && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin);
+  if((!own && origin!==ORIGIN && !local) || !request.headers.get('Content-Type')?.startsWith('application/json')) throw new HttpError(403,'Request not allowed.');
 }
 async function body(request) {
   const reader=request.body?.getReader(); if(!reader) throw new HttpError(400,'Missing request.');
