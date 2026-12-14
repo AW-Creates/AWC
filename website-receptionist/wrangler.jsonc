@@ -1,0 +1,39 @@
+{
+  // Owner-controlled Cloudflare deployment for aw-creatives.com.
+  // Build first: npm run build  (emits dist/server/index.js)
+  // Secrets are set with `wrangler secret put`, never committed here:
+  //   SESSION_SECRET, OPENAI_API_KEY, RESEND_API_KEY, RETELL_API_KEY
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "awc-website",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2025-09-25",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "awc-website",
+      // Fill in after `wrangler d1 create awc-website`
+      "database_id": "783a1b11-20b7-4b71-8a9c-9cfa937deca7",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CREW_MEDIA",
+      "bucket_name": "awc-crew-media"
+    }
+  ],
+  "vars": {
+    "AI_ENABLED": "false",
+    "CREW_VOICE_ENABLED": "false",
+    "CREW_VOICE_REVIEWED": "false",
+    "CREW_VOICE_SESSION_CAP": "1",
+    "CREW_BUSINESS_ID": "aw_creatives",
+    "CREW_VOICE_BUSINESS_ID": "aw_creatives",
+    "CREW_VOICE_SPECIALIST_ID": "awc_concierge",
+    "CREW_PUBLIC_DAILY_SESSION_CAP": "24",
+    "MAIL_FROM": "AWC Website <onboarding@resend.dev>",
+    "INQUIRY_TO": "aaron@aw-creatives.com",
+    "OWNER_EMAIL": "aaron@aw-creatives.com"
+  }
+}
