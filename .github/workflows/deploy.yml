@@ -1,0 +1,38 @@
+name: Deploy website
+
+on:
+  pull_request:
+    paths:
+      - "website-receptionist/**"
+      - ".github/workflows/deploy.yml"
+  push:
+    branches: [main]
+    paths:
+      - "website-receptionist/**"
+      - ".github/workflows/deploy.yml"
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website-receptionist
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: website-receptionist/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      # PRs upload a preview version only; merges to main deploy production.
+      # A failed step leaves the last good Worker version serving.
+      - name: Deploy (main) / preview version (PR)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: website-receptionist
+          command: ${{ github.event_name == 'push' && 'deploy' || 'versions upload' }}
